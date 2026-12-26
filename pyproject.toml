@@ -1,16 +1,29 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "uzbek-script-validator"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline heuristic checks for Uzbek short-form marketing scripts"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{name = "Sulaymon Xushmurodov"}]
 dependencies = []
+keywords = ["uzbek", "script", "marketing", "validator", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Programming Language :: Python :: 3",
+    "Topic :: Text Processing",
+]
+
+[project.urls]
+Homepage = "https://github.com/Sulaymon4ever/uzbek-script-validator"
+Repository = "https://github.com/Sulaymon4ever/uzbek-script-validator"
+Issues = "https://github.com/Sulaymon4ever/uzbek-script-validator/issues"
 
 [project.scripts]
 uzbek-script-validator = "uzbek_script_validator:main"

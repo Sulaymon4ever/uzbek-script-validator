@@ -1,0 +1,3 @@
+include CHANGELOG.md CONTRIBUTING.md
+recursive-include examples *.txt
+recursive-include tests *.py

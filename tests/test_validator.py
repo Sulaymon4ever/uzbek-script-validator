@@ -82,6 +82,62 @@ class ValidatorTests(unittest.TestCase):
     def test_report_disclaimer(self):
         self.assertIn("not a prediction", format_report(validate("Matn.")))
 
+    def test_uzbek_report(self):
+        r = validate("Salom do'stlar! 100% natija!", language="uz", mode="paid")
+        self.assertEqual(r.language, "uz")
+        self.assertIn("Qoidalarga asoslangan", format_report(r))
+        self.assertIn("Dalil:", format_report(r))
+        self.assertIn("Tavsiya:", format_report(r))
+
+    def test_stable_codes_in_localized_report(self):
+        text = "Salom do'stlar! 100% natija."
+        a, b = (validate(text, mode="paid", language=l) for l in ("en", "uz"))
+        self.assertEqual([(f.code, f.line, f.evidence) for f in a.findings],
+                         [(f.code, f.line, f.evidence) for f in b.findings])
+        self.assertEqual(a.estimated_seconds, b.estimated_seconds)
+
+    def test_localized_repetition_values(self):
+        r = validate("Bu matn juda aniq.\nBu matn juda aniq.\nBu matn juda aniq.", language="uz")
+        sentence = next(f for f in r.findings if f.code == "repeated_sentence")
+        phrase = next(f for f in r.findings if f.code == "repeated_phrase")
+        self.assertIn("1-qator", sentence.message)
+        self.assertIn("3 marta", phrase.message)
+
+    def test_cyrillic_claims_and_opener(self):
+        r = validate("Ассалому алайкум! 100% натижа. Ҳеч қандай хавф йўқ.",
+                     language="uz", mode="paid")
+        self.assertEqual(r.script_profile, "cyrillic")
+        self.assertTrue({"generic_opener", "guaranteed_outcome", "absolute_claim"}
+                        <= {f.code for f in r.findings})
+
+    def test_cta_review_only_paid_without_matching_cue(self):
+        self.assertIn("cta_review", self.codes("Kursimiz boshlandi.", mode="paid"))
+        self.assertNotIn("cta_review", self.codes("Kursimiz boshlandi."))
+        for text in ["Kursga yoziling.", "Курсга ёзилинг.", "Apply now."]:
+            with self.subTest(text=text):
+                self.assertNotIn("cta_review", self.codes(text, mode="paid"))
+
+    def test_long_sentence(self):
+        r = validate(" ".join(["so'z"] * 29) + ".", language="uz")
+        hit = next(f for f in r.findings if f.code == "long_sentence")
+        self.assertIn("29", hit.message)
+        self.assertEqual(hit.line, 1)
+        self.assertNotIn("long_sentence", self.codes(" ".join(["so'z"] * 28) + "."))
+
+    def test_invalid_language(self):
+        with self.assertRaises(ValueError):
+            validate("Matn", language="other")
+
+    def test_uz_cli_json(self):
+        root = Path(__file__).resolve().parents[1]
+        result = subprocess.run(
+            [sys.executable, str(root / "uzbek_script_validator.py"), "--json", "--lang", "uz"],
+            input="Yangi matn.", text=True, capture_output=True, check=True
+        )
+        data = json.loads(result.stdout)
+        self.assertEqual(data["language"], "uz")
+        self.assertEqual(data["version"], "0.2.0")
+
     def test_cli_stdin(self):
         root = Path(__file__).resolve().parents[1]
         result = subprocess.run(
