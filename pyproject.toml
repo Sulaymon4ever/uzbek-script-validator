@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uzbek-script-validator"
+version = "0.1.0"
+description = "Offline heuristic checks for Uzbek short-form marketing scripts"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+authors = [{name = "Sulaymon Xushmurodov"}]
+dependencies = []
+
+[project.scripts]
+uzbek-script-validator = "uzbek_script_validator:main"
+
+[tool.setuptools]
+py-modules = ["uzbek_script_validator"]
